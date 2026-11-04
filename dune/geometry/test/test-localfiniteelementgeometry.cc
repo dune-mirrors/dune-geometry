@@ -129,6 +129,32 @@ static bool checkLocalFiniteElementGeometry ()
   return pass;
 }
 
+// Test that the adaptive volume computation does not terminate prematurely
+template <class ctype>
+bool checkVolumeConvergence ()
+{
+  bool pass = true;
+
+  // a non-planar bilinear quadrilateral in 3d, with non-polynomial integration element
+  auto refElem = Dune::referenceElement<ctype,2>(Dune::GeometryTypes::quadrilateral);
+  auto lfe = Dune::Impl::Q1LocalFiniteElement<ctype,ctype,2>{};
+  auto corners = std::vector<Dune::FieldVector<ctype,3>>{
+    {0,0,0}, {1,0,0}, {0,1,0}, {1,1,1}
+  };
+
+  auto geometry = Dune::LocalFiniteElementGeometry<decltype(lfe),3>{refElem, lfe, corners};
+
+  using std::abs;
+  const auto& refRule = Dune::QuadratureRules<ctype,2>::rule(refElem.type(), 30);
+  const ctype reference = geometry.volume(refRule);
+  if (abs(geometry.volume() - reference) > 1.e-6) {
+    std::cerr << "Error: volume " << geometry.volume() << " != " << reference << std::endl;
+    pass = false;
+  }
+
+  return pass;
+}
+
 int main ( int argc, char **argv )
 {
   bool pass = true;
@@ -137,6 +163,9 @@ int main ( int argc, char **argv )
   pass &= checkLocalFiniteElementGeometry< double >();
   std::cout << ">>> Checking ctype = float" << std::endl;
   pass &= checkLocalFiniteElementGeometry< float >();
+
+  std::cout << ">>> Checking volume convergence" << std::endl;
+  pass &= checkVolumeConvergence< double >();
 
   if (!pass)
     std::cerr << "test failed!" << std::endl;
