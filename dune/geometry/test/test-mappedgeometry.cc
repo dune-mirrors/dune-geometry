@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: LicenseRef-GPL-2.0-only-with-DUNE-exception
 
 #include <chrono>
+#include <cmath>
+#include <iostream>
 #include <type_traits>
 #include <vector>
 
@@ -44,6 +46,51 @@ private:
   Dune::FieldMatrix<ctype,cdim,mydim> A;
   Dune::FieldVector<ctype,cdim> b;
 };
+
+// A mapping of the unit interval onto a quarter circle arc, by projection of the line
+// segment between (1,0) and (0,1). Its integration element is not a polynomial.
+template <class ctype>
+struct ArcMapping
+{
+  Dune::FieldVector<ctype,2> operator() (const Dune::FieldVector<ctype,1>& x) const
+  {
+    Dune::FieldVector<ctype,2> v{1 - x[0], x[0]};
+    return v / v.two_norm();
+  }
+
+  friend auto derivative (const ArcMapping&)
+  {
+    return [](const Dune::FieldVector<ctype,1>& x)
+    {
+      Dune::FieldVector<ctype,2> v{1 - x[0], x[0]}, dv{-1, 1};
+      ctype nrm = v.two_norm();
+      Dune::FieldMatrix<ctype,2,1> J;
+      for (int i = 0; i < 2; ++i)
+        J[i][0] = (dv[i] - (v*dv) * v[i] / (nrm*nrm)) / nrm;
+      return J;
+    };
+  }
+};
+
+// Test that the adaptive volume computation does not terminate prematurely
+template <class ctype>
+static bool testVolumeConvergence ()
+{
+  bool pass = true;
+
+  auto refElem = Dune::referenceElement<ctype,1>(Dune::GeometryTypes::line);
+  auto refGeo = Dune::Impl::ReferenceElementGeometry{refElem};
+  auto geometry = Dune::MappedGeometry{ArcMapping<ctype>{}, refGeo};
+
+  using std::abs;
+  const ctype exact = M_PI / 2;
+  if (abs(geometry.volume() - exact) > 1.e-6) {
+    std::cerr << "Error: volume of the arc " << geometry.volume() << " != " << exact << std::endl;
+    pass = false;
+  }
+
+  return pass;
+}
 
 struct Timings
 {
@@ -167,6 +214,8 @@ int main ( int argc, char **argv )
   // test single precision float geometries
   // std::cout << ">>> Checking ctype = float" << std::endl;
   // pass &= testMappedGeometry< float >();
+
+  pass &= testVolumeConvergence<double>();
 
   std::cout << "timings:" << std::endl;
   std::cout << "time1: " << timings.time1/timings.counter << std::endl;

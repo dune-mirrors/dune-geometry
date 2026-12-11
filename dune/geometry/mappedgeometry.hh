@@ -235,22 +235,34 @@ public:
    * numerical integrals with increasing order of the quadrature rules, until
    * tolerance is reached.
    *
+   * Quadrature rules with the same number of points as the previously used
+   * rule are skipped, since the rules for successive requested orders might be
+   * identical, e.g., Gauss-Legendre rules are exact for odd orders, which would
+   * lead to a premature termination.
+   *
    * \param opts  An optional control over the convergence, providing a break
    *              tolerance and a maximal iteration count.
    **/
   Volume volume (Impl::ConvergenceOptions<ctype> opts = {}) const
   {
-    Volume vol0 = volume(QuadratureRules<ctype, mydimension>::rule(type(), 1));
+    const auto& rule0 = QuadratureRules<ctype, mydimension>::rule(type(), 1);
+    Volume vol0 = volume(rule0);
     if (affine())
       return vol0;
 
     using std::abs;
+    std::size_t size0 = rule0.size();
     for (int p = 2; p < opts.maxIt; ++p) {
-      Volume vol1 = volume(QuadratureRules<ctype, mydimension>::rule(type(), p));
+      const auto& rule1 = QuadratureRules<ctype, mydimension>::rule(type(), p);
+      if (rule1.size() == size0)
+        continue; // same rule as before, would not give new information
+
+      Volume vol1 = volume(rule1);
       if (abs(vol1 - vol0) < opts.absTol)
         return vol1;
 
       vol0 = vol1;
+      size0 = rule1.size();
     }
     return vol0;
   }
