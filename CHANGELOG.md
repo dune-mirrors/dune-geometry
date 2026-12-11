@@ -5,7 +5,9 @@ SPDX-License-Identifier: LicenseRef-GPL-2.0-only-with-DUNE-exception
 
 # Master (will become release 2.12)
 
-- ...
+- Fix premature convergence in `MappedGeometry::volume()` and
+  `LocalFiniteElementGeometry::volume()` by skipping quadrature rules with the
+  same number of points as the previous rule.
 
 ## Deprecations and removals
 
