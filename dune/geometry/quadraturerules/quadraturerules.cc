@@ -21,7 +21,14 @@ namespace Dune {
   template class Jacobi2QuadratureRule<double, 1>;
   template class JacobiNQuadratureRule<double, 1>;
   template class PrismQuadratureRule<double, 3>;
-  template class SimplexQuadratureRule<double, 2>;
-  template class SimplexQuadratureRule<double, 3>;
+
+  template class GaussLobattoQuadratureRule<float, 1>;
+  template class GaussQuadratureRule<float, 1>;
+  template class GaussRadauLeftQuadratureRule<float, 1>;
+  template class GaussRadauRightQuadratureRule<float, 1>;
+  template class Jacobi1QuadratureRule<float, 1>;
+  template class Jacobi2QuadratureRule<float, 1>;
+  template class JacobiNQuadratureRule<float, 1>;
+  template class PrismQuadratureRule<float, 3>;
 
 } // namespace

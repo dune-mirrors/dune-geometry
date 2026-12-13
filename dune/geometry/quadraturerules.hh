@@ -536,6 +536,17 @@ namespace Dune {
   extern template class PrismQuadratureRule<double, 3>;
   extern template class SimplexQuadratureRule<double, 2>;
   extern template class SimplexQuadratureRule<double, 3>;
+
+  extern template class GaussLobattoQuadratureRule<float, 1>;
+  extern template class GaussQuadratureRule<float, 1>;
+  extern template class GaussRadauLeftQuadratureRule<float, 1>;
+  extern template class GaussRadauRightQuadratureRule<float, 1>;
+  extern template class Jacobi1QuadratureRule<float, 1>;
+  extern template class Jacobi2QuadratureRule<float, 1>;
+  extern template class JacobiNQuadratureRule<float, 1>;
+  extern template class PrismQuadratureRule<float, 3>;
+  extern template class SimplexQuadratureRule<float, 2>;
+  extern template class SimplexQuadratureRule<float, 3>;
 #endif // !DUNE_NO_EXTERN_QUADRATURERULES
 
 } // end namespace

@@ -35,4 +35,6 @@ exclude_from_headercheck(
 #build the library libquadraturerules
 target_sources(dunegeometry PRIVATE
   quadraturerules.cc
+  tetrahedronquadrature.cc
+  trianglequadrature.cc
 )
