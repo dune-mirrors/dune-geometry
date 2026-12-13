@@ -244,6 +244,18 @@ void checkCompositeRule(Dune::GeometryType type,
   }
 }
 
+// Check the generated triangle and tetrahedron rules up to their highest order.
+// With a number type more precise than double this verifies that the stored
+// digits are used and not rounded to double.
+template<class ctype>
+void checkSimplexRules()
+{
+  using Dune::GeometryTypes::triangle;
+  using Dune::GeometryTypes::tetrahedron;
+  check<ctype,2>(triangle, Dune::SimplexQuadratureRule<ctype,2>::highest_order);
+  check<ctype,3>(tetrahedron, Dune::SimplexQuadratureRule<ctype,3>::highest_order);
+}
+
 int main (int argc, char** argv)
 {
   unsigned int maxOrder = 45;
@@ -267,6 +279,11 @@ int main (int argc, char** argv)
 #else
     std::cout << "Skip GaussJacobi_n_0 tests as LAPACK has not been found" << std::endl;
 #endif
+
+    // the simplex rules are available up to a higher order than maxOrder
+    check<double,2>(Dune::GeometryTypes::triangle,
+                    std::max(maxOrder, unsigned(Dune::SimplexQuadratureRule<double,2>::highest_order)));
+    checkSimplexRules<long double>();
 
     check<double,3>(Dune::GeometryTypes::prism, maxOrder);
     check<double,3>(Dune::GeometryTypes::pyramid, maxOrder);
@@ -293,6 +310,7 @@ int main (int argc, char** argv)
                     Dune::QuadratureType::GaussRadauLeft);
     check<Dune::Float128,4>(Dune::GeometryTypes::cube(4), std::min(maxOrder, 30u),
                     Dune::QuadratureType::GaussRadauRight);
+    checkSimplexRules<Dune::Float128>();
 #else
     std::cout << "Skip Float128 tests as Quadmath is not supported" << std::endl;
 #endif

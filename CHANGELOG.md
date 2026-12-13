@@ -10,6 +10,18 @@ SPDX-License-Identifier: LicenseRef-GPL-2.0-only-with-DUNE-exception
   same number of points as the previous rule.
 - Quadrature rules stored in `DUNE_NUMBER_FROM_STRING` are initialized with
   `long double` precision for `long double`, instead of `double` precision.
+- The quadrature rules for triangles and tetrahedra are replaced by generated
+  rules with all weights positive, all points inside the element and full
+  symmetry under vertex permutations (triangle orders 25–47 are only
+  asymmetric). They are available up to order 50 (triangle, before: 12) and
+  order 20 (tetrahedron, before: 5) and need fewer or equally many points than
+  the old rules, except for triangle orders 3 and 7. Points and weights are
+  stored with 64 digits, so `long double`, `Float128` and multi-precision types
+  get rules of that precision. The header `simplexquadrature.hh` is replaced
+  by `trianglequadrature.hh` and `tetrahedronquadrature.hh`.
+- The quadrature rules are explicitly instantiated in `libdunegeometry` also for
+  `float`.
+- `QuadraturePoint` is default constructible.
 
 ## Deprecations and removals
 
