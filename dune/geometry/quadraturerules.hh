@@ -355,7 +355,8 @@ namespace Dune {
 // 3d rules
 #include "quadraturerules/prismquadrature.hh"
 // general rules
-#include "quadraturerules/simplexquadrature.hh"
+#include "quadraturerules/trianglequadrature.hh"
+#include "quadraturerules/tetrahedronquadrature.hh"
 #include "quadraturerules/tensorproductquadrature.hh"
 
 #undef DUNE_INCLUDING_IMPLEMENTATION
